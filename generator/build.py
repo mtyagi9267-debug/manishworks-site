@@ -7,6 +7,7 @@ from content_services import S, BLURB
 OUT = os.path.join(os.path.dirname(__file__), "dist")
 SRC = os.path.join(os.path.dirname(__file__), "src")
 TODAY = datetime.date.today().isoformat()
+GA4 = "G-4NGWZ4EXD8"
 BY = {s["slug"]: s for s in S}
 e = html.escape
 
@@ -113,7 +114,8 @@ def page(path, title, desc, body, graph, active="", robots="index,follow,max-ima
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..500&family=Inter+Tight:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/assets/mw.css?v={TODAY}">
-<!-- Analytics: add the GA4 gtag.js or Google Tag Manager snippet here. Site events (whatsapp_click, email_click, phone_click, generate_lead) fire automatically. -->
+<script async src="https://www.googletagmanager.com/gtag/js?id={GA4}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA4}');</script>
 {ld(graph)}
 </head>
 <body>
@@ -336,12 +338,12 @@ def about():
 <p>Alongside client work I run <a href="https://www.reddit.com/r/EcomSellersIndia/">r/EcomSellersIndia</a>, a community for Indian marketplace sellers.</p>
 </div></div></section>
 
-<section class="sec tint" aria-labelledby="exp-h"><div class="wrap split"><div class="side"><h2 class="h2" id="exp-h">Experience</h2><p>Employer and client names are kept private on this site. Full details are on <a href="{LINKEDIN}">LinkedIn</a>.</p></div>
+<section class="sec tint" aria-labelledby="exp-h"><div class="wrap split"><div class="side"><h2 class="h2" id="exp-h">Experience</h2><p>Six years of hands-on work, built up one layer at a time.</p></div>
 <ol class="timeline">
-<li><time>2025–now</time><div><h3>Growth marketing manager</h3><p>IT services company, Noida. SEO, paid media, websites and client acquisition for the company and its clients in India, the UAE and the US.</p></div></li>
-<li><time>2024–2025</time><div><h3>Senior manager, ecommerce</h3><p>Ecommerce technology company. Marketplace operations and growth for brand accounts.</p></div></li>
-<li><time>2022–2024</time><div><h3>Ecommerce specialist</h3><p>Ecommerce services company. Catalogue management, listings and marketplace advertising across Amazon and Flipkart.</p></div></li>
-<li><time>2020–2022</time><div><h3>Ecommerce executive</h3><p>Sports goods brand. Day-to-day marketplace operations, listings and order management.</p></div></li>
+<li><time>2020–2022</time><div><h3>Marketplace operations</h3><p>Day-to-day work inside Amazon and Flipkart seller accounts: listings, catalogue uploads and order management.</p></div></li>
+<li><time>2022–2024</time><div><h3>Ecommerce specialist</h3><p>Catalogue management at scale, flat files, listing optimisation and marketplace advertising.</p></div></li>
+<li><time>2024–2025</time><div><h3>Ecommerce management</h3><p>Running marketplace operations and growth for brand accounts across several channels.</p></div></li>
+<li><time>2025–now</time><div><h3>Growth marketing and web</h3><p>SEO, Google and Meta ads, websites and client acquisition for businesses in India, the UAE and the US.</p></div></li>
 <li><time>Ongoing</time><div><h3>Freelance consultant</h3><p>Ecommerce, SEO, paid media and website projects for brands in India and abroad. <a href="/work/">See selected work</a>.</p></div></li>
 </ol></div></section>
 
