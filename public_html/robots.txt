@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+
+Disallow: /contact/send.php
+Disallow: /blog/wp-admin/
+Disallow: /blog/wp-includes/
+Disallow: /blog/?s=
+Disallow: /blog/search/
+Allow: /blog/wp-admin/admin-ajax.php
+
+Sitemap: https://manishworks.com/sitemap.xml
+Sitemap: https://manishworks.com/blog/wp-sitemap.xml
