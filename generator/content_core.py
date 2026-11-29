@@ -131,3 +131,34 @@ FIELD_NOTES = [
     ("Conversion tracking comes before campaign optimisation",
      "Smart bidding in Google Ads and Meta learns from the conversions you send it. If those are duplicated or missing, the algorithm optimises toward the wrong thing."),
 ]
+
+CERTS = [
+    ("AI-Powered Performance Ads", "Google Skillshop", "Issued Aug 2026 · Credential 190697615", "G"),
+    ("Product Listing Ads Expert", "Flipkart", "Issued May 2024 · PLA Expert", "F"),
+    ("Social Media Marketing", "HubSpot Academy", "Issued Jun 2025 · valid to Jul 2027", "H"),
+    ("Growth-Driven Design", "HubSpot Academy", "Issued Jun 2025 · valid to Jul 2027", "H"),
+]
+
+PLATFORMS = [
+    ("Amazon India", "A", "Seller Central"), ("Amazon.com", "A", "US export"), ("Flipkart", "F", "Seller Hub"),
+    ("Meesho", "M", "Supplier panel"), ("eBay", "e", "Seller Hub"), ("Etsy", "E", "Shop manager"),
+    ("Shopify", "S", "Stores"), ("WooCommerce", "W", "Stores"), ("WordPress", "W", "Websites"),
+    ("Google Ads", "G", "Search, Shopping, PMax"), ("Meta Ads", "M", "Facebook & Instagram"),
+    ("GA4", "GA", "Analytics"), ("Search Console", "SC", "SEO"),
+]
+
+CAT_PLATS = {
+    "ecom": ["Amazon India", "Amazon.com", "Flipkart", "Meesho", "eBay", "Etsy", "Shopify"],
+    "seo": ["Search Console", "GA4", "WordPress", "Shopify", "WooCommerce"],
+    "paid": ["Google Ads", "Meta Ads", "GA4", "Amazon India", "Flipkart"],
+    "web": ["Shopify", "WordPress", "WooCommerce", "GA4", "Search Console"],
+    "more": ["Meta Ads", "Google Ads", "GA4", "Search Console"],
+}
+
+CONSOLE = [
+    ("AZ", "Amazon India", "Flat file uploaded, 0 errors|Suppressed listings fixed|Search terms reviewed|Variation family merged"),
+    ("FK", "Flipkart", "Bulk catalogue passed QC|Attributes completed|Ad budget paced by margin"),
+    ("eB", "eBay & Etsy", "Item specifics completed|Etsy tags rewritten|Shipping profiles updated"),
+    ("G", "Google & Meta Ads", "Negative keywords added|Search terms reviewed|Creatives rotated"),
+    ("SEO", "Search", "Core Web Vitals fixed|Schema validated|Sitemap resubmitted"),
+]

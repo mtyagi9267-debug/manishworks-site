@@ -27,6 +27,7 @@ PERSON = {"@type": "Person", "@id": SITE + "/#manish", "name": NAME,
           "address": {"@type": "PostalAddress", "addressLocality": "Noida", "addressRegion": "Uttar Pradesh", "addressCountry": "IN"},
           "worksFor": {"@id": SITE + "/#business"},
           "alumniOf": [{"@type": "CollegeOrUniversity", "name": "Chaudhary Charan Singh University"}],
+          "hasCredential": [{"@type": "EducationalOccupationalCredential", "name": n, "credentialCategory": "certification", "recognizedBy": {"@type": "Organization", "name": i}} for n, i, d, m in CERTS],
           "knowsAbout": ["Ecommerce management", "Amazon Seller Central", "Flipkart", "Meesho", "eBay", "Etsy", "Shopify", "WooCommerce", "WordPress",
                          "Search engine optimisation", "Technical SEO", "Google Ads", "Performance Max", "Meta Ads", "GA4", "Google Search Console",
                          "Conversion rate optimisation", "Marketplace advertising", "Growth marketing"]}
@@ -84,6 +85,7 @@ def footer():
         cols.append(f'<div><h3>{e(label)}</h3><ul>{items}</ul></div>')
     more = "".join(f'<li><a href="/{s["slug"]}/">{e(s["nav"])}</a></li>' for s in S if s["cat"] == "more")
     return f'''<footer class="ft"><div class="wrap">
+<div class="ft-cta"><h2>Let’s grow your store, search and sales.</h2><div class="cta-row"><a class="btn btn-ink" href="/contact/">Start a project</a><a class="btn btn-line" href="{wa("Hi Manish, I would like to discuss a project.")}">{WA_ICON}WhatsApp</a></div></div>
 <div class="ft-top"><div><a href="/" class="brand">{LOGO}<span>Manish Tyagi</span></a>
 <p>Ecommerce, SEO, paid media and websites for brands in Noida, Delhi NCR, across India and abroad. One consultant, doing the work himself.</p>
 <p><a href="{WA}">WhatsApp {PHONE_DISPLAY}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a><br><a href="{LINKEDIN}" rel="me">LinkedIn</a></p>
@@ -109,10 +111,10 @@ def page(path, title, desc, body, graph, active="", robots="index,follow,max-ima
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{canon}"><meta property="og:image" content="{SITE}/og-image.jpg"><meta property="og:locale" content="en_IN">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F5F3EE">
+<meta name="theme-color" content="#0A0C10">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..500&family=Inter+Tight:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/assets/mw.css?v={TODAY}">
 <script async src="https://www.googletagmanager.com/gtag/js?id={GA4}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA4}');</script>
@@ -129,6 +131,17 @@ def page(path, title, desc, body, graph, active="", robots="index,follow,max-ima
 </html>'''
 
 # ---------- blocks ----------
+PLAT_BY = {n: (c, s) for n, c, s in PLATFORMS}
+def plat(n, small=True):
+    c, s = PLAT_BY[n]
+    sm = f"<small>{e(s)}</small>" if small else ""
+    return f'<span class="plat"><i aria-hidden="true">{e(c)}</i>{e(n)}{sm}</span>'
+def marquee():
+    items = "".join(plat(n) for n, _, _ in PLATFORMS)
+    return f'<div class="marquee" aria-label="Platforms I work on"><div class="marquee-track">{items}<span aria-hidden="true" style="display:contents">{items}</span></div></div>'
+def certs_html():
+    return '<div class="certs">' + "".join(f'<article class="cert"><div class="seal" aria-hidden="true">{e(m)}</div><h3>{e(n)}</h3><p>{e(i)}</p><small>{e(d)}</small></article>' for n, i, d, m in CERTS) + '</div>'
+
 def crumbs_html(trail):
     items = "".join((f'<li><a href="{u}">{e(n)}</a></li>' if i < len(trail) - 1 else f'<li aria-current="page">{e(n)}</li>') for i, (n, u) in enumerate(trail))
     return f'<nav class="crumbs" aria-label="Breadcrumb"><ol>{items}</ol></nav>'
@@ -168,7 +181,7 @@ def enquiry_form(service_name="", heading="Tell me about the project.", intro="S
 def case_html(k):
     c = CASES[k]
     did = "".join(f"<li>{e(x)}</li>" for x in c["did"])
-    return f'''<li class="case"><div class="meta"><b>{e(c["who"])}</b>{e(c["where"])}<br>{e(c["when"])}</div>
+    return f'''<li class="case"><div class="meta"><b>{e(c["who"])}</b><span>{e(c["where"])}</span><span>· {e(c["when"])}</span></div>
 <div><h3>{e(c["title"])}</h3><p>{e(c["body"])}</p></div><ul aria-label="Scope">{did}</ul></li>'''
 
 def index_list(slugs):
@@ -192,15 +205,17 @@ def service_page(s):
         hd, rows = s["table"]
         table = ('<div class="tbl-wrap" style="margin-top:2.5rem"><table class="tbl"><thead><tr>' + "".join(f"<th scope=\"col\">{e(h)}</th>" for h in hd) + "</tr></thead><tbody>"
                  + "".join("<tr>" + "".join(f"<td>{e(c)}</td>" for c in r) + "</tr>" for r in rows) + "</tbody></table></div>")
-    price = f'<p class="kicker" style="margin-top:1.5rem"><b>{e(s["price"])}</b> · fixed quote, no tax on top</p>' if s.get("price") else ""
+    price = f'<p style="margin:1.4rem 0 0;color:var(--amber);font-weight:600">{e(s["price"])} · fixed quote, no tax on top</p>' if s.get("price") else ""
     case = f'''<section class="sec" aria-labelledby="work-h"><div class="wrap split"><div class="side"><h2 class="h2" id="work-h">Related work</h2><p>Client names are shared privately once we're talking.</p><p><a href="/work/">See all work</a></p></div>
 <ul class="cases">{case_html(s["case"])}</ul></div></section>''' if s.get("case") else ""
-    body = f'''<section class="page-hero"><div class="wrap">
+    body = f'''<section class="page-hero"><div class="grid-bg"></div><div class="wrap">
 {crumbs_html(trail)}
+<p class="kicker">{e(dict(CATS)[s["cat"]])}</p>
 <h1 class="h1">{e(s["h1"])}</h1>
 <p class="lede">{e(s["lede"])}</p>
 <div class="cta-row"><a class="btn btn-ink" href="#contact">Request a proposal</a><a class="btn btn-line" href="{wa("Hi Manish, I'd like to discuss " + s["nav"] + ".")}">{WA_ICON}WhatsApp me</a></div>
 {price}
+<div class="plats">{"".join(plat(n, False) for n in CAT_PLATS[s["cat"]])}</div>
 </div></section>
 <section class="sec" aria-labelledby="who-h"><div class="wrap"><h2 class="h2" id="who-h" style="margin-bottom:2rem">Who this is for</h2><div class="who">{who}</div></div></section>
 <section class="sec tint" aria-labelledby="scope-h"><div class="wrap split"><div class="side"><h2 class="h2" id="scope-h">What's included</h2><p>Scoped to your business in a fixed quote. Most engagements cover all four areas.</p></div>
@@ -252,16 +267,18 @@ def home():
     tools = "".join(f'<div><h3>{e(a)}</h3><p>{e(b)}</p></div>' for a, b in TOOLS)
     notes = "".join(f'<article><h3>{e(a)}</h3><p>{e(b)}</p></article>' for a, b in FIELD_NOTES)
     cases = "".join(case_html(k) for k in ["hair", "export", "uae", "packaging"])
-    body = f'''<section class="hero" data-load><div class="wrap hero-grid">
+    console = "".join(f'<div class="op" data-tasks="{e(ts)}"><div class="op-ic">{e(ic)}</div><div class="op-t"><b>{e(nm)}</b><span>{e(ts.split("|")[0])}</span><div class="op-bar"><i></i></div></div><span class="pill">Done</span></div>' for ic, nm, ts in CONSOLE)
+    body = f'''<section class="hero"><div class="grid-bg"></div><div class="wrap hero-grid">
 <div>
-<p class="kicker">Manish Tyagi, Noida</p>
-<h1 class="display">Ecommerce and growth consultant who runs the work himself.</h1>
-<p class="lede">I manage marketplace accounts, online stores, SEO and paid media for brands in Noida, across India and abroad. Six years of hands-on work, and no account manager between you and the person doing it.</p>
-<div class="cta-row"><a class="btn btn-ink" href="/contact/">Start a project</a><a class="btn btn-line" href="{wa("Hi Manish, I'd like a free review of my store or website.")}">{WA_ICON}Free review on WhatsApp</a></div>
-<div class="hero-meta"><span>6+ years in ecommerce and growth</span><span>Clients in India, UAE and US</span><span>Fixed quotes, no tax on top</span></div>
+<p class="kicker">Available for new projects · Noida, India</p>
+<h1 class="display"><span class="line"><span>Ecommerce &amp;</span></span><span class="line"><span>growth consultant</span></span><span class="line"><span>who runs the</span></span><span class="line"><span><em>work himself.</em></span></span></h1>
+<p class="lede"><strong>Manish Tyagi</strong> runs marketplace accounts, online stores, SEO and paid media for brands in Noida, across India and abroad. Six years hands-on, and no account manager between you and the person doing it.</p>
+<div class="cta-row"><a class="btn btn-ink" href="/contact/">Start a project</a><a class="btn btn-line" href="{wa("Hi Manish, I would like a free review of my store or website.")}">{WA_ICON}Free review on WhatsApp</a></div>
+<div class="hero-meta"><span>6+ years hands-on</span><span>India, UAE and US clients</span><span>Google and Flipkart certified</span></div>
 </div>
-<div class="ledger" aria-label="Channels I run"><div class="ledger-cap"><span>Where I work</span><span>What I do there</span></div>{ledger}</div>
+<div class="console" aria-label="Examples of the work I run each week"><div class="console-top"><b>Live operations</b><span>This week</span></div>{console}</div>
 </div></section>
+{marquee()}
 
 <section class="sec" aria-labelledby="intro-h"><div class="wrap split">
 <div class="side"><figure class="portrait" style="margin:0;max-width:340px"><img src="/manish-portrait.jpg" alt="Manish Tyagi, ecommerce and digital growth consultant in Noida" width="680" height="850" loading="lazy" decoding="async"><figcaption>Manish Tyagi, Noida</figcaption></figure></div>
@@ -285,10 +302,14 @@ def home():
 
 <section class="sec" aria-labelledby="facts-h"><div class="wrap">
 <h2 class="h2" id="facts-h" style="margin-bottom:2rem">The short version.</h2>
-<div class="facts"><div><strong class="num">6+ years</strong><span>in ecommerce operations, SEO and paid media</span></div><div><strong>9 platforms</strong><span>run hands-on, from Seller Central to Shopify</span></div><div><strong>3 countries</strong><span>clients in India, the UAE and the United States</span></div><div><strong>1 person</strong><span>doing the work, from strategy to implementation</span></div></div>
+<div class="facts"><div><strong class="num" data-count="6" data-suffix="+">6+</strong><span>years in ecommerce operations, SEO and paid media</span></div><div><strong data-count="9">9</strong><span>platforms run hands-on, from Seller Central to Shopify</span></div><div><strong data-count="3">3</strong><span>countries: clients in India, the UAE and the US</span></div><div><strong data-count="4">4</strong><span>active certifications from Google, Flipkart and HubSpot</span></div></div>
 </div></section>
 
-<section class="sec tint" aria-labelledby="tools-h"><div class="wrap split">
+<section class="sec tint" aria-labelledby="cert-h"><div class="wrap">
+<div class="split" style="margin-bottom:2.5rem"><h2 class="h2" id="cert-h">Certified by the platforms I work on.</h2><p class="muted" style="margin:0">Current certifications from Google, Flipkart and HubSpot. Credentials are listed on <a href="{LINKEDIN}">LinkedIn</a>.</p></div>
+{certs_html()}</div></section>
+
+<section class="sec" aria-labelledby="tools-h"><div class="wrap split">
 <div class="side"><h2 class="h2" id="tools-h">Tools and platforms</h2><p>What I use every week, not a logo wall.</p></div>
 <div class="tools">{tools}</div></div></section>
 
@@ -318,7 +339,7 @@ def home():
 # ---------- about ----------
 def about():
     trail = [("Home", "/"), ("About Manish Tyagi", "/about/")]
-    body = f'''<section class="page-hero"><div class="wrap">{crumbs_html(trail)}
+    body = f'''<section class="page-hero"><div class="grid-bg"></div><div class="wrap">{crumbs_html(trail)}
 <div class="hero-grid" style="align-items:start">
 <div><h1 class="h1">Manish Tyagi, ecommerce and digital growth consultant in Noida</h1>
 <p class="lede" style="margin-bottom:1.6rem">I help brands sell more online by running the parts that decide it: marketplace catalogues and ads, online stores, SEO, paid media and the websites that convert the traffic.</p>
@@ -326,7 +347,7 @@ def about():
 <div class="cta-row" style="margin-top:2rem"><a class="btn btn-ink" href="/contact/">Work with me</a><a class="btn btn-line" href="{LINKEDIN}">LinkedIn profile</a></div></div>
 <figure class="portrait" style="margin:0"><img src="/manish-portrait.jpg" alt="Portrait of Manish Tyagi" width="680" height="850" fetchpriority="high"><figcaption>Manish Tyagi · Noida, India</figcaption></figure>
 </div></div></section>
-
+{marquee()}
 <section class="sec" aria-labelledby="what-h"><div class="wrap split"><div class="side"><h2 class="h2" id="what-h">What I do</h2></div>
 <div class="prose">
 <p>I work as a freelance consultant with ecommerce brands, exporters and service businesses. Most clients come to me with one of three problems: marketplace accounts that aren't selling as they should, a website that doesn't rank or convert, or ad spend that nobody can tie to revenue.</p>
@@ -349,11 +370,12 @@ def about():
 
 <section class="sec" aria-labelledby="ed-h"><div class="wrap split"><div class="side"><h2 class="h2" id="ed-h">Education and certifications</h2></div>
 <div class="scope"><div><h3>Education</h3><ul><li>MSc Chemistry, Chaudhary Charan Singh University (2020–2022)</li><li>BSc Physics, Chemistry and Mathematics (2016–2019)</li></ul></div>
-<div><h3>Certifications</h3><ul><li>AI-Powered Performance Ads</li><li>Growth-Driven Design</li><li>Product Listing Ads</li><li>Social Media Marketing</li></ul></div>
+<div><h3>Certifications</h3><ul>{"".join(f"<li>{e(n)} ({e(i)})</li>" for n, i, d, m in CERTS)}</ul></div>
 <div><h3>Industries</h3><ul><li>Ecommerce and D2C</li><li>Healthcare and aesthetics</li><li>Education</li><li>Retail</li><li>Professional services and B2B</li></ul></div>
 <div><h3>Markets</h3><ul><li>Noida, Greater Noida and Delhi NCR</li><li>Across India</li><li>United Arab Emirates</li><li>United States (export and local clients)</li></ul></div></div>
 </div></section>
 
+<section class="sec tint" aria-labelledby="ac-h"><div class="wrap"><h2 class="h2" id="ac-h" style="margin-bottom:2rem">Certifications</h2>{certs_html()}</div></section>
 <section class="sec ink" aria-labelledby="hw-h"><div class="wrap split"><div class="side"><h2 class="h2" id="hw-h">Why work with one person</h2></div>
 <div class="prose"><p>You speak to the person doing the work. There's no account manager relaying messages and no junior team learning on your account.</p>
 <p>I keep the setup honest: accounts stay in your name, ad spend goes directly to the platform, quotes are fixed and in writing, and reporting says what didn't work as clearly as what did.</p></div></div></section>
@@ -372,7 +394,7 @@ def services_hub():
     for key, label in CATS:
         items = [s["slug"] for s in S if s["cat"] == key]
         blocks += f'<section class="sec" id="{key}" aria-labelledby="h-{key}"><div class="wrap split"><div class="side"><h2 class="h2" id="h-{key}">{e(label)}</h2><p>{len(items)} services</p></div>{index_list(items)}</div></section>'
-    body = f'''<section class="page-hero"><div class="wrap">{crumbs_html(trail)}
+    body = f'''<section class="page-hero"><div class="grid-bg"></div><div class="wrap">{crumbs_html(trail)}
 <h1 class="h1">Ecommerce, SEO, performance marketing and website services</h1>
 <p class="lede">Every service below has its own page with scope, process and FAQs. Most clients combine two or three; I'll recommend what's worth doing first after a free review.</p></div></section>
 {blocks}{enquiry_form("", "Not sure which service you need?", "Describe the problem in a sentence or two. I'll tell you honestly which service fits, or whether you need one at all.")}'''
@@ -387,7 +409,7 @@ def services_hub():
 def work():
     trail = [("Home", "/"), ("Work", "/work/")]
     cases = "".join(case_html(k) for k in CASES)
-    body = f'''<section class="page-hero"><div class="wrap">{crumbs_html(trail)}
+    body = f'''<section class="page-hero"><div class="grid-bg"></div><div class="wrap">{crumbs_html(trail)}
 <h1 class="h1">Selected ecommerce, SEO and growth work</h1>
 <p class="lede">Current and recent engagements, described by what the work involved. Client names, store links and results are shared privately once we're talking, so competitors can't copy them.</p></div></section>
 <section class="sec" style="border-top:0;padding-top:0"><div class="wrap"><ul class="cases">{cases}</ul></div></section>
@@ -403,7 +425,7 @@ def work():
 # ---------- contact ----------
 def contact():
     trail = [("Home", "/"), ("Contact", "/contact/")]
-    body = f'''<section class="page-hero"><div class="wrap">{crumbs_html(trail)}
+    body = f'''<section class="page-hero"><div class="grid-bg"></div><div class="wrap">{crumbs_html(trail)}
 <h1 class="h1">Contact Manish Tyagi</h1>
 <p class="lede">The fastest way to reach me is WhatsApp. For project enquiries, the form below gets your details straight to my inbox. I reply within one working day.</p></div></section>
 {enquiry_form("", "Start a project", "Tell me what you sell or what your business does, where you sell it, and what's not working. A store link or website helps.", ink=False)}
@@ -415,7 +437,7 @@ def contact():
                 "Contact Manish Tyagi, ecommerce and SEO consultant in Noida. WhatsApp +91 96279 40781, email contact@manishworks.com, or send a project enquiry.", body, graph)
 
 def notfound():
-    body = f'''<section class="page-hero"><div class="wrap"><h1 class="h1">This page isn't here.</h1>
+    body = f'''<section class="page-hero"><div class="grid-bg"></div><div class="wrap"><h1 class="h1">This page isn't here.</h1>
 <p class="lede">The link may be old or mistyped. Try the services list, or go back to the homepage.</p>
 <div class="cta-row" style="margin-top:2rem"><a class="btn btn-ink" href="/services/">Browse services</a><a class="btn btn-line" href="/">Homepage</a></div></div></section>'''
     return page("/404.html", "Page not found — Manish Tyagi", "This page could not be found.", body, [WEBSITE], robots="noindex,follow")
