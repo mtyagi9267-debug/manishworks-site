@@ -9,4 +9,4 @@ Disallow: /blog/search/
 Allow: /blog/wp-admin/admin-ajax.php
 
 Sitemap: https://manishworks.com/sitemap.xml
-Sitemap: https://manishworks.com/blog/wp-sitemap.xml
+Sitemap: https://manishworks.com/blog/sitemap_index.xml
